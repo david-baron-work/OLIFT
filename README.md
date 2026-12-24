@@ -64,7 +64,8 @@ minimum. OLIFT first finds the components with a spectral search, then refines t
    Y_res ← (I − v_s v_sᵀ) Y_res. With orthonormal maps this removes exactly the component found and nothing else,
    even when the atoms themselves are not orthogonal.
 3. **Refine by least squares.** Starting from the deflation's factors, alternate exact steps until the objective
-   changes by less than 1e-10 of itself: V by orthogonal Procrustes (the SVD of Σ_a Y_a Φ_a C diag(u_a)), then U
+   changes by less than 1e-10 of itself, or falls below 1e-20 of the data's sum of squares (an exact fit, where
+   a relative test cannot fire): V by orthogonal Procrustes (the SVD of Σ_a Y_a Φ_a C diag(u_a)), then U
    and C by least squares, then rescale each φ_s to unit norm.
 4. **Fix the signs and check identifiability.** The largest-magnitude value of each φ_s (over the observed times)
    and the largest-magnitude weight of each v_s are made positive; u_s takes the signs. The fit is checked for a
@@ -94,7 +95,7 @@ phi = basis(t_grid) @ C                                   # the curves phi_s on 
 | `eps` | 1e-12 | A start has converged when F changes by less than this in a sweep |
 | `tau` | 1e-6 | Rank and pseudo-inverse cutoff, relative to the largest singular value |
 | `rng` | 0 | Seed of the random starts, so a refit reproduces the factors exactly |
-| `iters`, `tol` | 3000, 1e-10 | Stopping rules of the least-squares refinement |
+| `iters`, `tol` | 3000, 1e-10 | Stopping rules of the least-squares refinement (plus a fixed floor: stop once the objective is below 1e-20 of the data's sum of squares) |
 
 Only R and J are modelling choices; the rest are numerical controls.
 

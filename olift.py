@@ -412,8 +412,10 @@ def refine(Y, Phi, U, V, C, gram, *, iters=3000, tol=1e-10):
          it is exact because ||V B_a^T|| does not depend on an orthonormal V;
       U, then C: least squares;
       then ||phi_s||_L2 = 1, the scale going to u_s.
-    Stops when the objective changes by less than tol of itself, or after iters sweeps. When all Phi_a are one
-    object (a common schedule), the steps run on stacked arrays.
+    Stops when the objective changes by less than tol of itself, when the objective falls below 1e-20 of the
+    data's sum of squares (an exact fit at round-off level, where the relative test cannot fire), or after iters
+    sweeps.
+    When all Phi_a are one object (a common schedule), the steps run on stacked arrays.
     Returns dict(U, V, C, explained, n_iter, converged).
     """
     N, R = U.shape
@@ -461,7 +463,7 @@ def refine(Y, Phi, U, V, C, gram, *, iters=3000, tol=1e-10):
         q = np.sqrt(np.einsum('ms,mn,ns->s', C, gram, C))
         V, C, U = V / r, C / q, U * (r * q)
         obj = objective()
-        if abs(prev - obj) < tol * prev:
+        if abs(prev - obj) < tol * prev or obj <= 1e-20 * data_sq:   # floor: exact fit at round-off level
             converged = True
             break
         prev = obj
